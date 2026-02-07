@@ -1,0 +1,115 @@
+LMS PROJECT DOCUMENTATION
+1)	BACKEND FOLDER
+File  server.js
+PACKAGES : 
+SWITCH TO BACKEND FOLDER AND INSTALL ALL THESE PACKAGES
+npm init -y
+npm i express nodemon dotenv cors cloudinary mongoose multer stripe svix@1.42.0 @clerk/express
+TO RUN THE BACKEND   npm run server
+
+🏬 1️⃣ What is Clerk 
+Clerk = Security Desk at the Mall
+When you enter a mall:
+•	Security checks who you are
+•	Gives you an entry pass
+•	Knows your name, photo, ID
+•	Tracks when you enter or leave
+👉 Security does NOT run the shops
+👉 It only manages identity & access
+Thats exactly what Clerk does for your app.
+Clerk handles:
+•	Who the user is
+•	Login / signup
+•	Passwords
+•	Google login
+•	Sessions
+Your app does not worry about identity.
+________________________________________
+🧑💼 2️⃣ What is Your Database then?
+Your Database = Shop Owners Customer Register
+A shop inside the mall keeps:
+•	What the customer bought
+•	Membership level
+•	Discount eligibility
+•	Order history
+Security desk doesnt care about this.
+👉 Same in apps:
+•	Clerk stores identity
+•	Your DB stores app-specific data
+________________________________________
+🔔 3️⃣ What is a Webhook (Very Simple)
+Webhook = Security calling the shop automatically
+Example:
+•	New customer enters the mall
+•	Security immediately calls the shop:
+Hey, a new customer just entered name, photo, ID sent.
+The shop:
+•	Creates a record for that customer
+⚠️ The shop does NOT ask
+📞 The security desk calls automatically
+That call = Webhook
+________________________________________
+🔁 4️⃣ Why Webhooks are Needed
+Without webhook:
+•	Shop would never know a new customer arrived
+•	Data mismatch happens
+With webhook:
+•	Everything stays synced automatically
+Same with Clerk:
+•	User signs up
+•	Clerk sends webhook
+•	Your backend updates DB
+________________________________________
+🔐 5️⃣ Why Security is Important (Svix)
+Problem:
+Anyone could pretend to be security and call:
+Delete customer 123
+Thats dangerous 😨
+________________________________________
+🛡️ 6️⃣ What is Svix (Super Important)
+Svix = Caller ID + Digital Seal
+Before calling the shop:
+•	Security desk signs the message with a secret seal
+•	Shop checks the seal before trusting the call
+If seal matches real security
+If not fake call rejected
+👉 Svix does this for webhooks
+________________________________________
+🧩 7️⃣ How this looks in your app
+Step-by-step flow:
+User signs up
+ ↓
+Clerk (security desk) creates identity
+ ↓
+Clerk sends webhook (phone call)
+ ↓
+Svix signature attached (seal)
+ ↓
+Backend verifies seal
+ ↓
+MongoDB updated
+________________________________________
+🧠 8️⃣ Your Code Explained Using the Story
+This line:
+import { Webhook } from "svix"
+👉 I want to verify the security desks seal
+________________________________________
+This part:
+switch(type)
+👉 What happened?
+•	New person entered?
+•	Person updated info?
+•	Person left?
+________________________________________
+user.created
+👉 New customer entered mall
+Create customer in shop register
+________________________________________
+user.updated
+👉 Customer updated phone/photo
+Update shop register
+________________________________________
+user.deleted
+👉 Customer left permanently
+Remove from register
+
